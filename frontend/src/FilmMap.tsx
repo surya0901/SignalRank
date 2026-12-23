@@ -237,7 +237,7 @@ export default function FilmMap({ catalog, preferences, query }: { catalog: Cata
         pen.globalAlpha = 0.85;
         pen.lineWidth = 1.8;
         pen.beginPath();
-        for (let u = 0; u <= t + 1e-6; u += t / 22) pen.lineTo(...(on(u) as [number, number]));
+        for (let k = 0; k <= 22; k++) pen.lineTo(...(on((k / 22) * t) as [number, number]));
         pen.stroke();
         const run = still ? 1 : (since * 0.42 + i * 0.17) % 1;
         if (t === 1 && !still) {
