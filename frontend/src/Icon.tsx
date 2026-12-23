@@ -1,6 +1,7 @@
 const paths: Record<string, string> = {
   home: "m3 10 9-7 9 7v10H3z M9 20v-7h6v7",
   explore: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M16 8l-3 5-5 3 3-5z",
+  map: "M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M9 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M8 6.4l8 2.2 M16.5 10.4l-6 6.2 M6.4 8l2.1 8",
   sliders: "M3 6h8m4 0h6M3 12h3m4 0h11M3 18h12m4 0h2M11 3v6M6 9v6M15 15v6",
   chart: "M4 20V10h4v10 M10 20V4h4v16 M16 20V7h4v13",
   bookmark: "M6 3h12v18l-6-4-6 4z",

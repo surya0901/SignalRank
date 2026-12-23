@@ -2,7 +2,7 @@
 
 Personalized movie discovery with recommendations you can understand.
 
-[Open the live demo](https://surya0901.github.io/SignalRank/) · [Source code](https://github.com/surya0901/SignalRank)
+[Open the live demo](https://surya0901.github.io/SignalRank/) · [The map](https://surya0901.github.io/SignalRank/#map) · [Source code](https://github.com/surya0901/SignalRank)
 
 SignalRank combines item-based collaborative filtering, genre preferences, and smoothed
 community ratings in a responsive navy-and-cyan interface. Search the catalog, rate movies,
@@ -72,6 +72,16 @@ docker compose down
 credentials, and artifacts.** Use it only for an intentional reset. Do not delete only the
 credential volume while retaining the database that expects its original password.
 
+## The map
+
+![Films as coloured lights, with lines from one of them to the films the same people liked](docs/map.jpg)
+
+[The map](https://surya0901.github.io/SignalRank/#map) shows the 1,297 films with at least twenty ratings. It is made from the item neighbours the model learned, so films that the same people rate highly end up next to each other. The colour is the genre, which the layout never sees.
+
+Click a film to fly there, or search for one. The lines go to the six films the model puts nearest, which is what recommendations are made of.
+
+`node scripts/build-map.mjs` works out the places and writes `frontend/public/data/map.json`. It is a force layout: neighbours pull, everything pushes. It also prints how much survives being squeezed into three dimensions: of each film's five nearest on the map, 64% are among its forty neighbours in the model.
+
 ## Public-demo build
 
 The checked-in `frontend/public/data/catalog.json` contains movie metadata, aggregate rating
@@ -100,7 +110,8 @@ ports. In Compose, Nginx serves the production frontend and proxies `/api` on th
 frontend/
   src/              UI, browser ranking, persistence adapter, tests
   src/posters.json  MovieLens-to-poster mapping joined by IMDb ID
-  public/data/      Exported model/catalog artifact for portable demo
+  public/data/      Exported model/catalog artifact for portable demo, and map.json
+  src/FilmMap.tsx   The map of films
 backend/
   app/              API, sessions, ingestion, recommendation model, evaluation
   alembic/          Versioned PostgreSQL migrations

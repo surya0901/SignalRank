@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Icon from "./Icon";
+import FilmMap from "./FilmMap";
 import MoviePoster from "./MoviePoster";
 import { loadData, persist, portable } from "./data";
 import {
@@ -15,15 +16,19 @@ import {
 } from "./engine";
 
 type Page =
-  "home" | "explore" | "personalize" | "saved" | "analytics" | "model";
+  "home" | "map" | "explore" | "personalize" | "saved" | "analytics" | "model";
 const nav: [Page, string, string][] = [
   ["home", "Home", "home"],
+  ["map", "Map", "map"],
   ["explore", "Explore", "explore"],
   ["personalize", "Personalize", "sliders"],
   ["analytics", "Analytics", "chart"],
   ["saved", "Saved", "bookmark"],
   ["model", "The model", "model"],
 ];
+/** The page is in the address, so a link can open the map straight away. */
+const pageFromAddress = (): Page =>
+  nav.find(([id]) => `#${id}` === window.location.hash)?.[0] ?? "home";
 const format = (n: number) => n.toLocaleString();
 const percent = (n: number | null) =>
   n === null ? "Not evaluated" : `${(n * 100).toFixed(2)}%`;
@@ -32,7 +37,7 @@ const ratingOptions = Array.from({ length: 10 }, (_, i) => (i + 1) / 2);
 export default function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null),
     [preferences, setPreferences] = useState<Preferences>(initialPreferences);
-  const [page, setPage] = useState<Page>("home"),
+  const [page, setPage] = useState<Page>(pageFromAddress),
     [tab, setTab] = useState("For You"),
     [query, setQuery] = useState(""),
     [genre, setGenre] = useState("All genres");
@@ -66,6 +71,11 @@ export default function App() {
     return () => clearTimeout(t);
   }, [notice]);
   useEffect(() => setShown(12), [page, query, genre, tab]);
+  useEffect(() => {
+    const follow = () => setPage(pageFromAddress());
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
   const ranked = useMemo(
     () => (catalog ? rank(catalog, preferences) : []),
     [catalog, preferences],
@@ -130,6 +140,7 @@ export default function App() {
     );
   function navigate(next: Page) {
     setPage(next);
+    window.history.replaceState(null, "", next === "home" ? window.location.pathname : `#${next}`);
     setQuery("");
     setGenre("All genres");
     setSelected(null);
@@ -145,6 +156,7 @@ export default function App() {
   }
   const pageNames = {
     home: "For You",
+    map: "Map",
     explore: "Explore",
     personalize: "Make it yours",
     saved: "Your collection",
@@ -153,6 +165,7 @@ export default function App() {
   };
   const subtitles = {
     home: "Personalized picks, powered by what you care about.",
+    map: "",
     explore: "A different world. A new perspective. Your next favorite.",
     personalize: "Start with what you love. Let your next discovery follow.",
     saved: "Good discoveries deserve a place to stay.",
@@ -223,7 +236,7 @@ export default function App() {
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
-                if (!["home", "explore", "saved"].includes(page))
+                if (!["home", "map", "explore", "saved"].includes(page))
                   setPage("explore");
               }}
             />
@@ -247,7 +260,7 @@ export default function App() {
             <Icon name="chevron" size={14} />
           </button>
         </header>
-        <main>
+        <main className={page === "map" && catalog ? "full" : undefined}>
           {error ? (
             <div className="empty" role="alert">
               <Icon name="info" size={32} />
@@ -266,6 +279,8 @@ export default function App() {
               <h1>Finding your next favorite…</h1>
               <p>Loading the movie catalog.</p>
             </div>
+          ) : page === "map" ? (
+            <FilmMap catalog={catalog} preferences={preferences} query={query} />
           ) : (
             <>
               <div className="page-heading">
